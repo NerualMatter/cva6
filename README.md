@@ -9,6 +9,10 @@ The CVA6 core is part of a vivid ecosystem. In [this document](RESOURCES.md), we
 A performance model of CVA6 is available in the `perf-model/` folder of this repository.
 It can be used to investigate performance-related micro-architecture changes.
 
+## AWS EC2 F2 (NeuQore fork)
+
+FPGA integration for EC2 F2 uses this repository on branch **`f2-cva6`** ([NeuQore/cva6](https://github.com/NeuQore/cva6)) together with the HDK examples on [NeuQore/aws-fpga](https://github.com/NeuQore/aws-fpga) branch **`cva6`**. Vivado file lists come from `$CVA6_REPO_DIR` via each CL's `gen_cva6_sources.py`. Start with the ecosystem index: [CVA6_F2_README.md](https://github.com/NeuQore/aws-fpga/blob/cva6/hdk/cl/examples/CVA6_F2_README.md).
+
 <img src="docs/03_cva6_design/_static/ariane_overview.drawio.png"/>
 
 
