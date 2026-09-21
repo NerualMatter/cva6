@@ -42,6 +42,7 @@ module wt_cache_subsystem
     input logic icache_en_i,  // enable icache (or bypass e.g: in debug mode)
     input logic icache_flush_i,  // flush the icache, flush and kill have to be asserted together
     output logic icache_miss_o,  // to performance counter
+    output logic icache_hit_o,
     // address translation requests
     input icache_areq_t icache_areq_i,  // to/from frontend
     output icache_arsp_t icache_areq_o,
@@ -54,6 +55,7 @@ module wt_cache_subsystem
     input logic dcache_flush_i,  // high until acknowledged
     output logic                           dcache_flush_ack_o,     // send a single cycle acknowledge signal when the cache is flushed
     output logic dcache_miss_o,  // we missed on a ld/st
+    output logic dcache_hit_o,
     // For Performance Counter
     output logic [NumPorts-1:0][CVA6Cfg.DCACHE_SET_ASSOC-1:0] miss_vld_bits_o,
     // AMO interface
@@ -129,6 +131,7 @@ module wt_cache_subsystem
       .flush_i       (icache_flush_i),
       .en_i          (icache_en_i),
       .miss_o        (icache_miss_o),
+      .hit_o         (icache_hit_o),
       .areq_i        (icache_areq_i),
       .areq_o        (icache_areq_o),
       .dreq_i        (icache_dreq_i),
@@ -161,6 +164,7 @@ module wt_cache_subsystem
       .flush_i         (dcache_flush_i),
       .flush_ack_o     (dcache_flush_ack_o),
       .miss_o          (dcache_miss_o),
+      .hit_o           (dcache_hit_o),
       .wbuffer_empty_o (wbuffer_empty_o),
       .wbuffer_not_ni_o(wbuffer_not_ni_o),
       .amo_req_i       (dcache_amo_req_i),

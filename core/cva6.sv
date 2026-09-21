@@ -630,6 +630,8 @@ module cva6
   logic dtlb_miss_ex_perf;
   logic dcache_miss_cache_perf;
   logic icache_miss_cache_perf;
+  logic dcache_hit_cache_perf;
+  logic icache_hit_cache_perf;
   logic [NumPorts-1:0][CVA6Cfg.DCACHE_SET_ASSOC-1:0] miss_vld_bits;
   logic stall_issue;
   // --------------
@@ -1473,6 +1475,7 @@ module cva6
         .icache_en_i       (icache_en_csr),
         .icache_flush_i    (icache_flush_ctrl_cache),
         .icache_miss_o     (icache_miss_cache_perf),
+        .icache_hit_o      (icache_hit_cache_perf),
         .icache_areq_i     (icache_areq_ex_cache),
         .icache_areq_o     (icache_areq_cache_ex),
         .icache_dreq_i     (icache_dreq_if_cache),
@@ -1487,6 +1490,7 @@ module cva6
         .mbe_i             (mbe),
         // from PTW, Load Unit  and Store Unit
         .dcache_miss_o     (dcache_miss_cache_perf),
+        .dcache_hit_o      (dcache_hit_cache_perf),
         .miss_vld_bits_o   (miss_vld_bits),
         .dcache_req_ports_i(dcache_req_to_cache),
         .dcache_req_ports_o(dcache_req_from_cache),
@@ -1506,6 +1510,8 @@ module cva6
         CVA6Cfg.DCacheType == config_pkg::HPDCACHE_WT_WB
   )
   begin : gen_cache_hpd
+    assign icache_hit_cache_perf = 1'b0;
+    assign dcache_hit_cache_perf = 1'b0;
     cva6_hpdcache_subsystem #(
         .CVA6Cfg   (CVA6Cfg),
         .icache_areq_t(icache_areq_t),
@@ -1567,6 +1573,8 @@ module cva6
     assign inval_ready   = 1'b1;
     assign miss_vld_bits = '0;
   end else begin : gen_cache_wb
+    assign icache_hit_cache_perf = 1'b0;
+    assign dcache_hit_cache_perf = 1'b0;
     std_cache_subsystem #(
         // note: this only works with one cacheable region
         // not as important since this cache subsystem is about to be
@@ -1930,6 +1938,12 @@ module cva6
       .irq_i(irq_i),
       .resolved_branch_i(resolved_branch),
       .flu_trans_id_ex_id_i(flu_trans_id_ex_id),
+      .icache_miss_i(icache_miss_cache_perf),
+      .dcache_miss_i(dcache_miss_cache_perf),
+      .icache_hit_i(icache_hit_cache_perf),
+      .dcache_hit_i(dcache_hit_cache_perf),
+      .icache_vaddr_i(icache_dreq_if_cache.vaddr),
+      .icache_paddr_i(icache_areq_ex_cache.fetch_paddr),
       .rvfi_probes_o(rvfi_probes_o)
 
   );

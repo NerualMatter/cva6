@@ -35,6 +35,7 @@ module wt_dcache
     input logic flush_i,  // high until acknowledged
     output logic flush_ack_o,  // send a single cycle acknowledge signal when the cache is flushed
     output logic miss_o,  // we missed on a ld/st
+    output logic hit_o,  // load/PTW tag hit (not a refill complete)
     output logic wbuffer_empty_o,
     output logic wbuffer_not_ni_o,
 
@@ -117,6 +118,9 @@ module wt_dcache
   logic     [     CVA6Cfg.DCACHE_USER_WIDTH-1:0]                                  rd_user;
   logic     [      CVA6Cfg.DCACHE_SET_ASSOC-1:0]                                  rd_vld_bits;
   logic     [      CVA6Cfg.DCACHE_SET_ASSOC-1:0]                                  rd_hit_oh;
+  logic     [                      NumPorts-2:0]                                  port_hit;
+
+  assign hit_o = |port_hit;
 
   // miss unit <-> wbuffer
   logic     [         CVA6Cfg.DCACHE_MAX_TX-1:0][               CVA6Cfg.PLEN-1:0] tx_paddr;
@@ -233,7 +237,8 @@ module wt_dcache
           .rd_data_i      (rd_data),
           .rd_user_i      (rd_user),
           .rd_vld_bits_i  (rd_vld_bits),
-          .rd_hit_oh_i    (rd_hit_oh)
+          .rd_hit_oh_i    (rd_hit_oh),
+          .hit_o          (port_hit[k])
       );
     end else begin
       assign rd_prio[k] = 1'b0;
@@ -251,6 +256,7 @@ module wt_dcache
       assign rd_idx[k] = {{DCACHE_CL_IDX_WIDTH} {1'b0}};
       assign rd_off[k] = {{CVA6Cfg.DCACHE_OFFSET_WIDTH} {1'b0}};
       assign rd_req[k] = 1'b0;
+      assign port_hit[k] = 1'b0;
       assign rd_tag_only[k] = 1'b0;
     end
   end

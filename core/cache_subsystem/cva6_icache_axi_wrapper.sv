@@ -121,6 +121,7 @@ module cva6_icache_axi_wrapper
       .flush_i       (flush_i),
       .en_i          (en_i),
       .miss_o        (miss_o),
+      .hit_o         (),
       .areq_i        (areq_i),
       .areq_o        (areq_o),
       .dreq_i        (dreq_i),

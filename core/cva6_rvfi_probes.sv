@@ -55,6 +55,12 @@ module cva6_rvfi_probes
     input logic [1:0] irq_i,
     input bp_resolve_t resolved_branch_i,
     input [CVA6Cfg.TRANS_ID_BITS-1:0] flu_trans_id_ex_id_i,
+    input logic icache_miss_i,
+    input logic dcache_miss_i,
+    input logic icache_hit_i,
+    input logic dcache_hit_i,
+    input logic [CVA6Cfg.VLEN-1:0] icache_vaddr_i,
+    input logic [CVA6Cfg.PLEN-1:0] icache_paddr_i,
 
     output rvfi_probes_t rvfi_probes_o
 );
@@ -119,7 +125,15 @@ module cva6_rvfi_probes
 
     instr.branch_valid = resolved_branch_i.valid;
     instr.is_taken = resolved_branch_i.is_taken;
+    instr.is_mispredict = resolved_branch_i.is_mispredict;
+    instr.branch_target = resolved_branch_i.target_address;
     instr.branch_trans_id = flu_trans_id_ex_id_i;
+    instr.icache_miss = icache_miss_i;
+    instr.dcache_miss = dcache_miss_i;
+    instr.icache_hit = icache_hit_i;
+    instr.dcache_hit = dcache_hit_i;
+    instr.icache_vaddr = icache_vaddr_i;
+    instr.icache_paddr = icache_paddr_i;
 
     csr = csr_i;
     csr.mip_q = csr_i.mip_q | ({{CVA6Cfg.XLEN - 1{1'b0}}, CVA6Cfg.RVS && irq_i[1]} << riscv::IRQ_S_EXT);

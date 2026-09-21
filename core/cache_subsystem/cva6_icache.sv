@@ -48,6 +48,7 @@ module cva6_icache
     input  logic         en_i,
     /// to performance counter
     output logic         miss_o,
+    output logic         hit_o,
     // address translation requests
     input  icache_areq_t areq_i,
     output icache_arsp_t areq_o,
@@ -207,6 +208,7 @@ module cva6_icache
     mem_data_req_o = 1'b0;
     // performance counter
     miss_o = 1'b0;
+    hit_o  = 1'b0;
 
     // handle invalidations unconditionally
     // note: invals are mutually exclusive with
@@ -274,6 +276,7 @@ module cva6_icache
             // we have a hit or an exception output valid result
           end else if (((|cl_hit && cache_en_q) || areq_i.fetch_exception.valid) && !inv_q) begin
             dreq_o.valid = ~dreq_i.kill_s2;  // just don't output in this case
+            hit_o        = (|cl_hit && cache_en_q) && ~dreq_i.kill_s2;
             state_d      = IDLE;
 
             // we can accept another request

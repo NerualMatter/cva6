@@ -128,8 +128,16 @@
   logic [Cfg.NrCommitPorts-1:0][Cfg.XLEN-1:0] wdata; \
   logic branch_valid; \
   logic is_taken; \
+  logic is_mispredict; \
+  logic [Cfg.VLEN-1:0] branch_target; \
   logic [Cfg.XLEN-1:0] tval; \
   logic [Cfg.TRANS_ID_BITS-1:0] branch_trans_id; \
+  logic icache_miss; \
+  logic dcache_miss; \
+  logic icache_hit; \
+  logic dcache_hit; \
+  logic [Cfg.VLEN-1:0] icache_vaddr; \
+  logic [Cfg.PLEN-1:0] icache_paddr; \
 }
 
 `define RVFI_PROBES_CSR_T(Cfg) struct packed { \
